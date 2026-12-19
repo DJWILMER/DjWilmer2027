@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DJ WILMER — En Vivo</title>
+  <style>
+    :root {
+      --gold: #facc15;
+      --cyan: #38bdf8;
+      --ink: #070b14;
+      --glass: rgba(10, 15, 28, 0.72);
+      --border: rgba(255, 255, 255, 0.16);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #060911;
+      color: #ffffff;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Banner horizontal con movimiento ambiental */
+    .banner {
+      position: relative;
+      width: 100%;
+      min-height: 132px;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 14px 24px 14px 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      background: #1c222d;
+    }
+    .banner::before {
+      content: "";
+      position: absolute;
+      inset: -38px;
+      background:
+        radial-gradient(circle at 15% 50%, rgba(250, 204, 21, 0.55), transparent 36%),
+        radial-gradient(circle at 48% 30%, rgba(56, 189, 248, 0.45), transparent 46%),
+        radial-gradient(circle at 72% 85%, rgba(168, 35, 35, 0.72), transparent 44%),
+        radial-gradient(circle at 92% 45%, rgba(226, 232, 240, 0.45), transparent 45%),
+        var(--cover-url, linear-gradient(120deg, #27303f, #6e1f1c, #0f172a));
+      background-size: cover;
+      background-position: center;
+      filter: blur(24px) saturate(1.28) brightness(0.86);
+      animation: ambientMove 12s ease-in-out infinite alternate;
+      z-index: 0;
+    }
+    .banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(6, 9, 17, 0.25) 0%, rgba(6, 9, 17, 0.48) 55%, rgba(6, 9, 17, 0.34) 100%);
+      z-index: 1;
+    }
+    @keyframes ambientMove {
+      0% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
+      50% { transform: scale(1.16) translate3d(1.5%, 1%, 0); }
+      100% { transform: scale(1.12) translate3d(-0.5%, 1.5%, 0); }
+    }
+
+    .logo-box {
+      position: relative;
+      z-index: 2;
+      width: 100px;
+      height: 100px;
+      border-radius: 16px;
+      background: #ffffff;
+      padding: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+    .playing .logo-box {
+      transform: scale(1.03);
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.55), 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .station-meta {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-width: 0;
+    }
+    .live-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      background: var(--gold);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #dc2626;
+      animation: pulseDot 1.3s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.35); }
+    }
+    .station-meta h1 {
+      font-size: clamp(1.35rem, 3vw, 2.2rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .station-meta .sub {
+      margin-top: 4px;
+      font-size: clamp(0.88rem, 1.6vw, 1.08rem);
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Ecualizador animado */
+    .eq {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 44px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+    .eq span {
+      width: 5px;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold), var(--cyan));
+      transition: height 0.18s ease;
+    }
+    .playing .eq span {
+      animation: eqBounce 0.75s ease-in-out infinite;
+    }
+    .eq span:nth-child(1) { animation-delay: 0.00s; }
+    .eq span:nth-child(2) { animation-delay: 0.14s; }
+    .eq span:nth-child(3) { animation-delay: 0.28s; }
+    .eq span:nth-child(4) { animation-delay: 0.10s; }
+    .eq span:nth-child(5) { animation-delay: 0.36s; }
+    .eq span:nth-child(6) { animation-delay: 0.20s; }
+    .eq span:nth-child(7) { animation-delay: 0.06s; }
+    @keyframes eqBounce {
+      0%, 100% { height: 7px; }
+      50% { height: 32px; }
+    }
+
+    .controls {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .btn-toggle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: none;
+      background: #ffffff;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .btn-toggle:hover { background: var(--gold); }
+    .btn-toggle:active { transform: scale(0.94); }
+    .icon-stop {
+      width: 18px;
+      height: 18px;
+      background: var(--ink);
+      border-radius: 3px;
+      display: none;
+    }
+    .icon-play {
+      width: 0;
+      height: 0;
+      margin-left: 4px;
+      border-top: 11px solid transparent;
+      border-bottom: 11px solid transparent;
+      border-left: 19px solid var(--ink);
+    }
+    .playing .icon-stop { display: block; }
+    .playing .icon-play { display: none; }
+
+    .vol-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #ffffff;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.65));
+    }
+    .vol-box input[type="range"] {
+      width: 74px;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    /* Barra inferior con metadatos en vivo y redes */
+    .bar-extra {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+    .meta-live {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .meta-live strong { color: var(--gold); flex-shrink: 0; }
+    .meta-marquee {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .socials a {
+      text-decoration: none;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
+    .socials a:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: translateY(-1px);
+    }
+
+    @media (max-width: 720px) {
+      .eq { display: none; }
+      .banner { min-height: 112px; padding: 12px 14px; gap: 12px; }
+      .logo-box { width: 76px; height: 76px; }
+      .btn-toggle { width: 54px; height: 54px; }
+      .vol-box input[type="range"] { width: 56px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="playerWrap">
+    <section class="banner" id="banner">
+      <div class="logo-box">
+        <img
+          id="logoImg"
+          src=" https://i.ibb.co/Y77fDWHK/DJ-WILMER.jpg/favicon.ico"
+          alt="DJ WILMER"
+          onerror="this.src='https://via.placeholder.com/180x180/ffffff/070b14?text=DJ+WILMER'"
+        />
+      </div>
+
+      <div class="station-meta">
+        <div class="live-row"><span class="live-dot"></span>En Vivo · Tu Musica Tu Estilo</div>
+        <h1>DJ WILMER EN VIVO</h1>
+        <p class="sub">DJ  Wilmer · Luya, Amazonas Peru</p>
+      </div>
+
+      <div class="eq" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="controls">
+        <button class="btn-toggle" id="toggleBtn" aria-label="Reproducir o detener">
+          <span class="icon-play"></span>
+          <span class="icon-stop"></span>
+        </button>
+
+        <div class="vol-box" title="Volumen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>
+          </svg>
+          <input type="range" id="volRange" min="0" max="1" step="0.01" value="0.9" />
+        </div>
+      </div>
+    </section>
+
+    <div class="bar-extra">
+      <div class="meta-live">
+        <strong>SONANDO:</strong>
+        <span class="meta-marquee" id="nowPlaying">DJ WILMER — Conectando metadatos...</span>
+      </div>
+
+      <nav class="socials" aria-label="Redes sociales de DJ WILMER">
+        <a href="https://wa.me/51980634177" target="_blank" rel="noopener">WhatsApp</a>
+        <a href=" https://www.facebook.com/DJCHOCHOBARWILMER/" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/wilmerdelgadocieza" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.tiktok.com/@djchochobarwilmer" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://www.youtube.com/@WilmerDelgadoCieza" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://wilmerdelgadocieza.blogspot.com" target="_blank" rel="noopener">Blogspot</a>
+        <a href="https://proyectos-pwa-ivory.vercel.app/" target="_blank" rel="noopener">APK Oficial</a>
+      </nav>
+    </div>
+
+    <audio id="audio" preload="none"></audio>
+  </div>
+
+  <script>
+    const ZENO_MOUNT = "zzrxpmz2mv8uv";
+    const STREAM_URL = `https://stream.zeno.fm/${ZENO_MOUNT}`;
+    const META_SSE_URL = `https://api.zeno.fm/mounts/metadata/subscribe/${ZENO_MOUNT}`;
+
+    const audio = document.getElementById("audio");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const wrap = document.getElementById("playerWrap");
+    const volRange = document.getElementById("volRange");
+    const nowPlaying = document.getElementById("nowPlaying");
+    const banner = document.getElementById("banner");
+    const logoImg = document.getElementById("logoImg");
+
+    logoImg.addEventListener("load", () => {
+      banner.style.setProperty("--cover-url", `url("${logoImg.currentSrc || logoImg.src}")`);
+    });
+
+    audio.src = STREAM_URL;
+    audio.volume = Number(volRange.value);
+
+    toggleBtn.addEventListener("click", async () => {
+      if (audio.paused) {
+        try {
+          await audio.play();
+          wrap.classList.add("playing");
+        } catch (_) {
+          nowPlaying.textContent = "Toca de nuevo o habilita el audio en el navegador";
+        }
+      } else {
+        audio.pause();
+        audio.currentTime = 0;
+        wrap.classList.remove("playing");
+      }
+    });
+
+    volRange.addEventListener("input", () => {
+      audio.volume = Number(volRange.value);
+    });
+
+    // Metadatos en tiempo real desde Zeno.fm (SSE)
+    function connectZenoMetadata() {
+      try {
+        const es = new EventSource(META_SSE_URL);
+        es.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            const title = data.streamTitle || data.song || data.title;
+            if (title) nowPlaying.textContent = title;
+          } catch (_) {}
+        };
+        es.onerror = () => {
+          nowPlaying.textContent = "DJ WILMER — Señal en vivo (Zeno.fm)";
+        };
+      } catch (_) {
+        nowPlaying.textContent = "DJ WILMER — Señal en vivo (Zeno.fm)";
+      }
+    }
+
+    connectZenoMetadata();
+  </script>
+</body>
+</html>
